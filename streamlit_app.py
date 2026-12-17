@@ -244,5 +244,5 @@ with game_col:
         hint = "⬆️ Higher!" if guess < st.session_state.secret_number else "⬇️ Lower!"
         st.session_state.history.append(f"Guessed {guess} → {hint}")
         st.rerun()
-for item in reversed(st.session_state.history):
-st.write(item)
+    for item in reversed(st.session_state.history):
+        st.write(item)
