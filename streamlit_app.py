@@ -276,8 +276,7 @@ with game_col:
                     st.session_state.points -= 1000
                     if st.session_state.username:
                         shared["leaderboard"][st.session_state.username] = st.session_state.points
-
-st.session_state.secret_number = valid_num
+ st.session_state.secret_number = valid_num
 st.session_state.max_range = max_num
 st.session_state.tries_left = tries
 st.session_state.reward = prize
@@ -285,8 +284,7 @@ st.session_state.mode = selected_mode
 st.session_state.history = []
 st.session_state.game_active = True
 st.rerun()
-else:
-st.subheader(f"🕵️ Player 2's Turn — {st.session_state.mode} Mode (1–{st.session_state.max_range})")
+else: st.subheader(f"🕵️ Player 2's Turn — {st.session_state.mode} Mode (1–{st.session_state.max_range})")
 st.metric("❤️ Tries Remaining", st.session_state.tries_left)
 guess = st.number_input(
 f"Enter your guess (1 to {st.session_state.max_range}):",
