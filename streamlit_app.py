@@ -25,38 +25,39 @@ defaults = {
     "mode": "Easy",
     "world": "🇺🇸 USA",
     "last_world": "🇺🇸 USA (1x)",
+    "travel_anim": False,
     "history": list(),
     "admin_unlocked": False,
-    "bg_theme": "🌌 Deep-Space Neon (Default)",
+    "bg_theme": "🌍 Match Current Country (Default)",
 }
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
 THEMES = {
-    "🌌 Deep-Space Neon (Default)": "linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e)",
+    "🌍 Match Current Country (Default)": "AUTO",
+    "🌌 Deep-Space Neon": "linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e)",
     "🌊 Cyber Ocean": "linear-gradient(-45deg, #001f3f, #005f73, #0a9396, #001219)",
     "🔥 Sunset Arcade": "linear-gradient(-45deg, #370617, #6a040f, #9d0208, #dc2f02)",
     "🌲 Emerald Matrix": "linear-gradient(-45deg, #081c15, #1b4332, #2d6a4f, #0b251c)",
-    "👑 Royal Gold & Purple": "linear-gradient(-45deg, #240046, #3c096c, #5a189a, #7b2cbf)",
 }
 
 WORLDS = {
-    "🇺🇸 USA (1x)": {"req": 0, "mult": 1, "fee": 1000, "desc": "New York Neon Streets"},
-    "🇲🇽 Mexico (2x) — 15k pts": {"req": 15000, "mult": 2, "fee": 3000, "desc": "Ancient Mayan Temples"},
-    "🇧🇷 Brazil (3x) — 30k pts": {"req": 30000, "mult": 3, "fee": 6000, "desc": "Rio Carnival Stadium"},
-    "🇬🇧 United Kingdom (5x) — 55k pts": {"req": 55000, "mult": 5, "fee": 12000, "desc": "Royal London Clocktower"},
-    "🇫🇷 France (8x) — 90k pts": {"req": 90000, "mult": 8, "fee": 20000, "desc": "Parisian Golden Lights"},
-    "🇮🇹 Italy (12x) — 150k pts": {"req": 150000, "mult": 12, "fee": 35000, "desc": "Roman Colosseum Arena"},
-    "🇪🇬 Egypt (18x) — 250k pts": {"req": 250000, "mult": 18, "fee": 60000, "desc": "Great Pyramids Vault"},
-    "🇮🇳 India (25x) — 400k pts": {"req": 400000, "mult": 25, "fee": 100000, "desc": "Taj Mahal Marble Palace"},
-    "🇯🇵 Japan (40x) — 700k pts": {"req": 700000, "mult": 40, "fee": 180000, "desc": "Tokyo Cyber Skyline"},
-    "🇨🇭 Switzerland (65x) — 1.2M pts": {"req": 1200000, "mult": 65, "fee": 300000, "desc": "Alpine Diamond Summit"},
+    "🇺🇸 USA (1x)": {"req": 0, "mult": 1, "fee": 1000, "desc": "New York Neon Streets", "bg": "linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e)"},
+    "🇲🇽 Mexico (2x) — 15k pts": {"req": 15000, "mult": 2, "fee": 3000, "desc": "Ancient Mayan Temples", "bg": "linear-gradient(-45deg, #081c15, #1b4332, #7f1d1d, #14532d)"},
+    "🇧🇷 Brazil (3x) — 30k pts": {"req": 30000, "mult": 3, "fee": 6000, "desc": "Rio Carnival Stadium", "bg": "linear-gradient(-45deg, #064e3b, #047857, #b45309, #1e3a8a)"},
+    "🇬🇧 United Kingdom (5x) — 55k pts": {"req": 55000, "mult": 5, "fee": 12000, "desc": "Royal London Clocktower", "bg": "linear-gradient(-45deg, #1e1b4b, #312e81, #7f1d1d, #0f172a)"},
+    "🇫🇷 France (8x) — 90k pts": {"req": 90000, "mult": 8, "fee": 20000, "desc": "Parisian Golden Lights", "bg": "linear-gradient(-45deg, #172554, #1e3a8a, #4c1d95, #831843)"},
+    "🇮🇹 Italy (12x) — 150k pts": {"req": 150000, "mult": 12, "fee": 35000, "desc": "Roman Colosseum Arena", "bg": "linear-gradient(-45deg, #14532d, #3f6212, #7c2d12, #450a0a)"},
+    "🇪🇬 Egypt (18x) — 250k pts": {"req": 250000, "mult": 18, "fee": 60000, "desc": "Great Pyramids Vault", "bg": "linear-gradient(-45deg, #451a03, #78350f, #b45309, #292524)"},
+    "🇯🇵 Japan (25x) — 400k pts": {"req": 400000, "mult": 25, "fee": 100000, "desc": "Tokyo Cyber Skyline", "bg": "linear-gradient(-45deg, #4c0519, #881337, #701a75, #1e1b4b)"},
+    "🇨🇭 Switzerland (40x) — 700k pts": {"req": 700000, "mult": 40, "fee": 180000, "desc": "Alpine Diamond Summit", "bg": "linear-gradient(-45deg, #7f1d1d, #991b1b, #1e293b, #0f172a)"},
+    "🇮🇳 India (65x) — 1.2M pts": {"req": 1200000, "mult": 65, "fee": 300000, "desc": "Taj Mahal Royal Palace", "bg": "linear-gradient(-45deg, #9a3412, #c2410c, #1e3a8a, #065f46)"},
 }
 
 def get_rank(pts):
-    if pts >= 1000000:
-        return "🌌 Mythic Legend"
+    if pts >= 1200000:
+        return "🇮🇳 Maharaja Legend"
     elif pts >= 400000:
         return "👑 Grandmaster"
     elif pts >= 150000:
@@ -67,12 +68,19 @@ def get_rank(pts):
         return "🥈 Silver"
     return "🥉 Bronze"
 
+current_w_data = WORLDS.get(st.session_state.last_world, WORLDS["🇺🇸 USA (1x)"])
+if st.session_state.bg_theme == "🌍 Match Current Country (Default)":
+    active_bg = current_w_data["bg"]
+else:
+    active_bg = THEMES.get(st.session_state.bg_theme, WORLDS["🇺🇸 USA (1x)"]["bg"])
+
 st.markdown(f"""
 <style>
 [data-testid="stAppViewContainer"] {{
-    background: {THEMES.get(st.session_state.bg_theme, THEMES["🌌 Deep-Space Neon (Default)"])};
+    background: {active_bg};
     background-size: 400% 400%;
-    animation: gradientBG 12s ease infinite;
+    animation: gradientBG 15s ease infinite;
+    transition: background 1.2s ease-in-out;
     color: #ffffff;
 }}
 @keyframes gradientBG {{
@@ -80,17 +88,45 @@ st.markdown(f"""
     50% {{ background-position: 100% 50%; }}
     100% {{ background-position: 0% 50%; }}
 }}
-@keyframes floatCard {{
-    0%, 100% {{ transform: translateY(0px); box-shadow: 0 8px 32px rgba(0, 242, 254, 0.15); }}
-    50% {{ transform: translateY(-4px); box-shadow: 0 12px 40px rgba(255, 0, 127, 0.25); }}
+@keyframes flyAcross {{
+    0% {{ left: -15%; opacity: 0; transform: scale(0.8); }}
+    20% {{ opacity: 1; }}
+    80% {{ opacity: 1; }}
+    100% {{ left: 110%; opacity: 0; transform: scale(1.2); }}
 }}
-@keyframes pulseGlow {{
-    0%, 100% {{ box-shadow: 0 0 12px rgba(255, 0, 127, 0.5); }}
-    50% {{ box-shadow: 0 0 26px rgba(0, 242, 254, 0.85); }}
+@keyframes bannerFade {{
+    0% {{ opacity: 0; transform: translateY(-12px); }}
+    15% {{ opacity: 1; transform: translateY(0); }}
+    85% {{ opacity: 1; transform: translateY(0); }}
+    100% {{ opacity: 0; transform: translateY(-12px); }}
 }}
-@keyframes slideIn {{
-    from {{ opacity: 0; transform: translateX(-15px); }}
-    to {{ opacity: 1; transform: translateX(0); }}
+.travel-overlay {{
+    position: fixed;
+    top: 38%;
+    left: 0;
+    width: 100%;
+    z-index: 9999;
+    pointer-events: none;
+    text-align: center;
+}}
+.travel-banner {{
+    display: inline-block;
+    background: rgba(10, 10, 25, 0.92);
+    border: 2px solid #00f2fe;
+    box-shadow: 0 0 30px rgba(0, 242, 254, 0.6);
+    padding: 18px 36px;
+    border-radius: 20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    animation: bannerFade 2.6s ease-in-out forwards;
+}}
+.flying-plane {{
+    position: fixed;
+    top: 30%;
+    font-size: 3.5rem;
+    z-index: 10000;
+    pointer-events: none;
+    animation: flyAcross 2.5s ease-in-out forwards;
 }}
 [data-testid="stHeader"] {{ background: rgba(0, 0, 0, 0); }}
 [data-testid="column"] {{
@@ -99,7 +135,6 @@ st.markdown(f"""
     border-radius: 20px;
     padding: 20px !important;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    animation: floatCard 6s ease-in-out infinite;
 }}
 div.stButton > button[kind="primary"] {{
     background: linear-gradient(90deg, #ff007f 0%, #7928ca 100%);
@@ -107,19 +142,13 @@ div.stButton > button[kind="primary"] {{
     border: none;
     border-radius: 12px;
     font-weight: bold;
-    animation: pulseGlow 3s infinite;
-    transition: transform 0.2s ease;
-}}
-div.stButton > button[kind="primary"]:hover {{
-    transform: scale(1.04);
 }}
 .world-banner {{
-    background: linear-gradient(90deg, rgba(255,0,127,0.22), rgba(0,242,254,0.22));
-    border: 1px solid rgba(0, 242, 254, 0.5);
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(0, 242, 254, 0.45);
     padding: 14px 18px;
     border-radius: 14px;
     margin-bottom: 12px;
-    animation: slideIn 0.5s ease-out;
 }}
 .balance-banner {{
     background: rgba(0, 0, 0, 0.35);
@@ -135,10 +164,19 @@ div.stButton > button[kind="primary"]:hover {{
     margin-bottom: 6px;
     display: flex;
     justify-content: space-between;
-    animation: slideIn 0.4s ease-out;
 }}
 </style>
 """, unsafe_allow_html=True)
+
+if st.session_state.travel_anim:
+    dest_title = st.session_state.last_world.split(" — ")[0]
+    st.markdown(f"""
+    <div class="flying-plane">✈️</div>
+    <div class="travel-overlay">
+        <div class="travel-banner">🌍 Arriving in {dest_title}!<br><span style="font-size:1rem; color:#00f2fe;">{current_w_data['desc']}</span></div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.session_state.travel_anim = False
 
 now = time.time()
 display_name = st.session_state.username or "Guest"
@@ -246,10 +284,11 @@ with side_col:
 with game_col:
     if not st.session_state.game_active:
         st.subheader("✈️ World Tour — Select Country & Mode")
-        selected_world = st.selectbox("Choose Destination:", list(WORLDS.keys()))
+        selected_world = st.selectbox("Choose Destination:", list(WORLDS.keys()), index=list(WORLDS.keys()).index(st.session_state.last_world))
         if selected_world != st.session_state.last_world:
             st.session_state.last_world = selected_world
-            st.toast(f"✈️ Flying to {selected_world.split(' — ')[0]}!")
+            st.session_state.travel_anim = True
+            st.rerun()
 
         w_info = WORLDS[selected_world]
         w_unlocked = st.session_state.points >= w_info["req"]
@@ -314,7 +353,6 @@ with game_col:
                     shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
                 st.session_state.game_active = False
                 st.balloons()
-                st.snow()
                 st.success(f"🎉 CORRECT! Number was {st.session_state.secret_number:,}! Won +{st.session_state.reward:,} pts & +{st.session_state.gem_reward} 💎!")
                 if st.button("Play Again", type="primary"):
                     st.rerun()
