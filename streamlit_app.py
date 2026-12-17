@@ -15,11 +15,13 @@ defaults = {
     "session_id": str(uuid.uuid4()),
     "username": None,
     "points": 10000,
+    "gems": 25,
     "game_active": False,
     "secret_number": None,
     "tries_left": 0,
     "max_range": 50,
     "reward": 3000,
+    "gem_reward": 5,
     "mode": "Easy",
     "history": list(),
     "admin_unlocked": False,
@@ -36,6 +38,17 @@ THEMES = {
     "🌲 Emerald Matrix": "linear-gradient(-45deg, #081c15, #1b4332, #2d6a4f, #0b251c)",
     "👑 Royal Gold & Purple": "linear-gradient(-45deg, #240046, #3c096c, #5a189a, #7b2cbf)",
 }
+
+def get_rank(pts):
+    if pts >= 100000:
+        return "👑 Grandmaster"
+    elif pts >= 50000:
+        return "💎 Diamond"
+    elif pts >= 30000:
+        return "🏆 Gold"
+    elif pts >= 15000:
+        return "🥈 Silver"
+    return "🥉 Bronze"
 
 st.markdown(f"""
 <style>
@@ -66,11 +79,11 @@ div.stButton > button[kind="primary"] {{
     font-weight: bold;
 }}
 .balance-banner {{
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.35);
     border-left: 4px solid #00f2fe;
     padding: 12px 16px;
     border-radius: 10px;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
 }}
 .lb-row {{
     background: rgba(255, 255, 255, 0.08);
@@ -85,7 +98,8 @@ div.stButton > button[kind="primary"] {{
 
 now = time.time()
 display_name = st.session_state.username or "Guest"
-shared["active_users"][st.session_state.session_id] = {"name": display_name, "last_seen": now}
+current_rank = get_rank(st.session_state.points)
+shared["active_users"][st.session_state.session_id] = {"name": f"{display_name} ({current_rank})", "last_seen": now}
 for sid in list(shared["active_users"].keys()):
     if now - shared["active_users"][sid]["last_seen"] > 180:
         del shared["active_users"][sid]
@@ -93,7 +107,7 @@ for sid in list(shared["active_users"].keys()):
 top_left, top_right = st.columns([3, 2])
 with top_left:
     st.markdown("# 🎯 2-Player Number Guess")
-    st.markdown(f'<div class="balance-banner">👤 Player: <b>{display_name}</b> &nbsp;|&nbsp; 💰 Balance: <b>{st.session_state.points:,} pts</b></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="balance-banner">👤 <b>{display_name}</b> &nbsp;|&nbsp; 🎖️ <b>{current_rank}</b> &nbsp;|&nbsp; 💰 <b>{st.session_state.points:,} pts</b> &nbsp;|&nbsp; 💎 <b>{st.session_state.gems} Gems</b></div>', unsafe_allow_html=True)
 
 with top_right:
     b1, b2 = st.columns(2)
@@ -125,12 +139,11 @@ with top_right:
 
 st.write("")
 game_col, side_col = st.columns([2, 1], gap="large")
-
 with side_col:
-    st.subheader("📝 Sign Up (+5,000 pts)")
+    st.subheader("📝 Sign Up (+5,000 pts & +15 💎)")
     if st.session_state.username is None:
         new_user = st.text_input("Choose a username", max_chars=20)
-        if st.button("Sign Up & Claim 5,000 Pts", type="primary", use_container_width=True):
+        if st.button("Sign Up & Claim Bonus", type="primary", use_container_width=True):
             clean = new_user.strip()
             if not clean or clean.lower() == "guest":
                 st.warning("Enter a valid username.")
@@ -139,33 +152,65 @@ with side_col:
             else:
                 st.session_state.username = clean
                 st.session_state.points += 5000
-                shared["leaderboard"][clean] = st.session_state.points
+                st.session_state.gems += 15
+                shared["leaderboard"][clean] = {"pts": st.session_state.points, "gems": st.session_state.gems}
                 st.rerun()
     else:
-        st.success(f"✅ Signed in as **{st.session_state.username}**")
+        st.success(f"✅ Signed in as **{st.session_state.username}** ({current_rank})")
+
+    st.divider()
+    st.subheader("📦 Chest Shop (Use Gems)")
+    c_box1, c_box2 = st.columns(2)
+    with c_box1:
+        if st.button("🪵 Wooden Chest\n(10 💎)", use_container_width=True):
+            if st.session_state.gems >= 10:
+                st.session_state.gems -= 10
+                win_pts = random.choice([1500, 2500, 4000])
+                st.session_state.points += win_pts
+                if st.session_state.username:
+                    shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
+                st.toast(f"🪵 Opened Wooden Chest: +{win_pts:,} pts!")
+                st.rerun()
+            else:
+                st.error("Need 10 💎!")
+    with c_box2:
+        if st.button("👑 Royal Chest\n(30 💎)", type="primary", use_container_width=True):
+            if st.session_state.gems >= 30:
+                st.session_state.gems -= 30
+                win_pts = random.choice([8000, 12000, 20000])
+                st.session_state.points += win_pts
+                if st.session_state.username:
+                    shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
+                st.balloons()
+                st.toast(f"👑 Opened Royal Chest: +{win_pts:,} pts!")
+                st.rerun()
+            else:
+                st.error("Need 30 💎!")
 
     st.divider()
     st.subheader("🏆 Live Leaderboard")
     if st.button("🔄 Refresh", use_container_width=True):
         st.rerun()
     if shared["leaderboard"]:
-        for rank, (p, s) in enumerate(sorted(shared["leaderboard"].items(), key=lambda x: x[1], reverse=True), 1):
-            st.markdown(f'<div class="lb-row"><span><b>#{rank} {p}</b></span><span><b>{s:,} pts</b></span></div>', unsafe_allow_html=True)
+        sorted_lb = sorted(shared["leaderboard"].items(), key=lambda x: x[1]["pts"] if isinstance(x[1], dict) else x[1], reverse=True)
+        for rank, (p, data) in enumerate(sorted_lb, 1):
+            p_pts = data["pts"] if isinstance(data, dict) else data
+            st.markdown(f'<div class="lb-row"><span><b>#{rank} {p}</b> ({get_rank(p_pts)})</span><span><b>{p_pts:,} pts</b></span></div>', unsafe_allow_html=True)
     else:
         st.caption("Sign up above to get on the board!")
 
 with game_col:
     if not st.session_state.game_active:
         st.subheader("🎮 Start a New 2-Player Round")
-        st.caption("🎟️ Entry fee: **1,000 points** per game")
+        st.caption("🎟️ Entry: **1,000 pts** | Ranks: Bronze → Silver (15k) → Gold (30k) → Diamond (50k) → Grandmaster (100k)")
         mode_choice = st.radio("Select Difficulty:", [
-            "🟢 Easy (1–50 | 10 tries | Win +3,000 pts)",
-            "🟡 Medium (1–100 | 7 tries | Win +6,000 pts)",
-            "🔴 Hard (1–200 | 5 tries | Win +9,000 pts)"
+            "🟢 Easy (1–50 | 10 tries | Win +3,000 pts & +5 💎)",
+            "🟡 Medium (1–100 | 7 tries | Win +6,000 pts & +12 💎)",
+            "🔴 Hard (1–200 | 5 tries | Win +9,000 pts & +25 💎)"
         ])
-        modes = {"Easy": (50, 10, 3000), "Medium": (100, 7, 6000), "Hard": (200, 5, 9000)}
+        modes = {"Easy": (50, 10, 3000, 5), "Medium": (100, 7, 6000, 12), "Hard": (200, 5, 9000, 25)}
         sel = "Easy" if "Easy" in mode_choice else ("Medium" if "Medium" in mode_choice else "Hard")
-        max_num, tries, prize = modes[sel]
+        max_num, tries, prize, g_prize = modes[sel]
 
         secret_input = st.text_input(f"🤫 Player 1: Secret number (1 to {max_num})", type="password")
         c1, c2 = st.columns(2)
@@ -174,7 +219,7 @@ with game_col:
 
         if start_custom or start_random:
             if st.session_state.points < 1000:
-                st.error("Not enough points!")
+                st.error("Not enough points! Open a chest with Gems or sign up for bonus points.")
             else:
                 num = random.randint(1, max_num) if start_random else (int(secret_input) if secret_input.isdigit() and 1 <= int(secret_input) <= max_num else None)
                 if num is None:
@@ -182,11 +227,12 @@ with game_col:
                 else:
                     st.session_state.points -= 1000
                     if st.session_state.username:
-                        shared["leaderboard"][st.session_state.username] = st.session_state.points
+                        shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
                     st.session_state.secret_number = num
                     st.session_state.max_range = max_num
                     st.session_state.tries_left = tries
                     st.session_state.reward = prize
+                    st.session_state.gem_reward = g_prize
                     st.session_state.mode = sel
                     st.session_state.history = list()
                     st.session_state.game_active = True
@@ -199,11 +245,12 @@ with game_col:
             st.session_state.tries_left -= 1
             if guess == st.session_state.secret_number:
                 st.session_state.points += st.session_state.reward
+                st.session_state.gems += st.session_state.gem_reward
                 if st.session_state.username:
-                    shared["leaderboard"][st.session_state.username] = st.session_state.points
+                    shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
                 st.session_state.game_active = False
                 st.balloons()
-                st.success(f"🎉 CORRECT! The number was {st.session_state.secret_number}! Won +{st.session_state.reward:,} pts!")
+                st.success(f"🎉 CORRECT! Number was {st.session_state.secret_number}! Won +{st.session_state.reward:,} pts & +{st.session_state.gem_reward} 💎!")
                 if st.button("Play Again", type="primary"):
                     st.rerun()
             elif st.session_state.tries_left <= 0:
