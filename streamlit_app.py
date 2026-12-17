@@ -23,6 +23,7 @@ defaults = {
     "reward": 3000,
     "gem_reward": 5,
     "mode": "Easy",
+    "world": "🌍 World 1: Earth (1x)",
     "history": list(),
     "admin_unlocked": False,
     "bg_theme": "🌌 Deep-Space Neon (Default)",
@@ -37,6 +38,13 @@ THEMES = {
     "🔥 Sunset Arcade": "linear-gradient(-45deg, #370617, #6a040f, #9d0208, #dc2f02)",
     "🌲 Emerald Matrix": "linear-gradient(-45deg, #081c15, #1b4332, #2d6a4f, #0b251c)",
     "👑 Royal Gold & Purple": "linear-gradient(-45deg, #240046, #3c096c, #5a189a, #7b2cbf)",
+}
+
+WORLDS = {
+    "🌍 World 1: Earth (1x)": {"req": 0, "mult": 1, "fee": 1000},
+    "🌋 World 2: Inferno (2x) — Unlocks at 15,000 pts": {"req": 15000, "mult": 2, "fee": 2000},
+    "🪐 World 3: Nebula (4x) — Unlocks at 30,000 pts": {"req": 30000, "mult": 4, "fee": 4000},
+    "🌌 World 4: Dimension X (8x) — Unlocks at 60,000 pts": {"req": 60000, "mult": 8, "fee": 8000},
 }
 
 def get_rank(pts):
@@ -201,31 +209,45 @@ with side_col:
 
 with game_col:
     if not st.session_state.game_active:
-        st.subheader("🎮 Start a New 2-Player Round")
-        st.caption("🎟️ Entry: **1,000 pts** | Ranks: Bronze → Silver (15k) → Gold (30k) → Diamond (50k) → Grandmaster (100k)")
+        st.subheader("🌌 Select Your World & Difficulty")
+        selected_world = st.selectbox("Choose World:", list(WORLDS.keys()))
+        w_info = WORLDS[selected_world]
+        w_unlocked = st.session_state.points >= w_info["req"]
+        mult = w_info["mult"]
+        entry_fee = w_info["fee"]
+
+        if not w_unlocked:
+            st.warning(f"🔒 Locked! Reach **{w_info['req']:,} points** to enter **{selected_world.split(' — ')[0]}**.")
+        else:
+            st.caption(f"🎟️ World Entry Fee: **{entry_fee:,} pts** | Reward & Number Range Multiplier: **{mult}x**")
+
         mode_choice = st.radio("Select Difficulty:", [
-            "🟢 Easy (1–50 | 10 tries | Win +3,000 pts & +5 💎)",
-            "🟡 Medium (1–100 | 7 tries | Win +6,000 pts & +12 💎)",
-            "🔴 Hard (1–200 | 5 tries | Win +9,000 pts & +25 💎)"
+            f"🟢 Easy (1–{50 * mult} | 10 tries | Win +{3000 * mult:,} pts & +{5 * mult} 💎)",
+            f"🟡 Medium (1–{100 * mult} | 7 tries | Win +{6000 * mult:,} pts & +{12 * mult} 💎)",
+            f"🔴 Hard (1–{200 * mult} | 5 tries | Win +{9000 * mult:,} pts & +{25 * mult} 💎)"
         ])
-        modes = {"Easy": (50, 10, 3000, 5), "Medium": (100, 7, 6000, 12), "Hard": (200, 5, 9000, 25)}
+        modes = {
+            "Easy": (50 * mult, 10, 3000 * mult, 5 * mult),
+            "Medium": (100 * mult, 7, 6000 * mult, 12 * mult),
+            "Hard": (200 * mult, 5, 9000 * mult, 25 * mult)
+        }
         sel = "Easy" if "Easy" in mode_choice else ("Medium" if "Medium" in mode_choice else "Hard")
         max_num, tries, prize, g_prize = modes[sel]
 
         secret_input = st.text_input(f"🤫 Player 1: Secret number (1 to {max_num})", type="password")
         c1, c2 = st.columns(2)
-        start_custom = c1.button("🚀 Start Game (1,000 pts)", type="primary", use_container_width=True)
-        start_random = c2.button("🎲 Random Number (1,000 pts)", use_container_width=True)
+        start_custom = c1.button(f"🚀 Start Game ({entry_fee:,} pts)", type="primary", use_container_width=True, disabled=not w_unlocked)
+        start_random = c2.button(f"🎲 Random Number ({entry_fee:,} pts)", use_container_width=True, disabled=not w_unlocked)
 
         if start_custom or start_random:
-            if st.session_state.points < 1000:
-                st.error("Not enough points! Open a chest with Gems or sign up for bonus points.")
+            if st.session_state.points < entry_fee:
+                st.error(f"Need {entry_fee:,} points for this world! Open a chest or play a lower world.")
             else:
                 num = random.randint(1, max_num) if start_random else (int(secret_input) if secret_input.isdigit() and 1 <= int(secret_input) <= max_num else None)
                 if num is None:
                     st.error(f"Enter a whole number between 1 and {max_num}.")
                 else:
-                    st.session_state.points -= 1000
+                    st.session_state.points -= entry_fee
                     if st.session_state.username:
                         shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
                     st.session_state.secret_number = num
@@ -234,11 +256,12 @@ with game_col:
                     st.session_state.reward = prize
                     st.session_state.gem_reward = g_prize
                     st.session_state.mode = sel
+                    st.session_state.world = selected_world.split(" — ")[0]
                     st.session_state.history = list()
                     st.session_state.game_active = True
                     st.rerun()
     else:
-        st.subheader(f"🕵️ Player 2's Turn — {st.session_state.mode} (1–{st.session_state.max_range})")
+        st.subheader(f"🕵️ Player 2's Turn — {st.session_state.world} | {st.session_state.mode} (1–{st.session_state.max_range})")
         st.metric("❤️ Tries Remaining", st.session_state.tries_left)
         guess = st.number_input("Your guess:", min_value=1, max_value=st.session_state.max_range, step=1)
         if st.button("🎯 Submit Guess", type="primary", use_container_width=True):
