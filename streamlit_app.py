@@ -23,7 +23,8 @@ defaults = {
     "reward": 3000,
     "gem_reward": 5,
     "mode": "Easy",
-    "world": "🌍 World 1: Earth (1x)",
+    "world": "🇺🇸 USA",
+    "last_world": "🇺🇸 USA (1x)",
     "history": list(),
     "admin_unlocked": False,
     "bg_theme": "🌌 Deep-Space Neon (Default)",
@@ -41,18 +42,26 @@ THEMES = {
 }
 
 WORLDS = {
-    "🌍 World 1: Earth (1x)": {"req": 0, "mult": 1, "fee": 1000},
-    "🌋 World 2: Inferno (2x) — Unlocks at 15,000 pts": {"req": 15000, "mult": 2, "fee": 2000},
-    "🪐 World 3: Nebula (4x) — Unlocks at 30,000 pts": {"req": 30000, "mult": 4, "fee": 4000},
-    "🌌 World 4: Dimension X (8x) — Unlocks at 60,000 pts": {"req": 60000, "mult": 8, "fee": 8000},
+    "🇺🇸 USA (1x)": {"req": 0, "mult": 1, "fee": 1000, "desc": "New York Neon Streets"},
+    "🇲🇽 Mexico (2x) — 15k pts": {"req": 15000, "mult": 2, "fee": 3000, "desc": "Ancient Mayan Temples"},
+    "🇧🇷 Brazil (3x) — 30k pts": {"req": 30000, "mult": 3, "fee": 6000, "desc": "Rio Carnival Stadium"},
+    "🇬🇧 United Kingdom (5x) — 55k pts": {"req": 55000, "mult": 5, "fee": 12000, "desc": "Royal London Clocktower"},
+    "🇫🇷 France (8x) — 90k pts": {"req": 90000, "mult": 8, "fee": 20000, "desc": "Parisian Golden Lights"},
+    "🇮🇹 Italy (12x) — 150k pts": {"req": 150000, "mult": 12, "fee": 35000, "desc": "Roman Colosseum Arena"},
+    "🇪🇬 Egypt (18x) — 250k pts": {"req": 250000, "mult": 18, "fee": 60000, "desc": "Great Pyramids Vault"},
+    "🇮🇳 India (25x) — 400k pts": {"req": 400000, "mult": 25, "fee": 100000, "desc": "Taj Mahal Marble Palace"},
+    "🇯🇵 Japan (40x) — 700k pts": {"req": 700000, "mult": 40, "fee": 180000, "desc": "Tokyo Cyber Skyline"},
+    "🇨🇭 Switzerland (65x) — 1.2M pts": {"req": 1200000, "mult": 65, "fee": 300000, "desc": "Alpine Diamond Summit"},
 }
 
 def get_rank(pts):
-    if pts >= 100000:
+    if pts >= 1000000:
+        return "🌌 Mythic Legend"
+    elif pts >= 400000:
         return "👑 Grandmaster"
-    elif pts >= 50000:
+    elif pts >= 150000:
         return "💎 Diamond"
-    elif pts >= 30000:
+    elif pts >= 55000:
         return "🏆 Gold"
     elif pts >= 15000:
         return "🥈 Silver"
@@ -63,13 +72,25 @@ st.markdown(f"""
 [data-testid="stAppViewContainer"] {{
     background: {THEMES.get(st.session_state.bg_theme, THEMES["🌌 Deep-Space Neon (Default)"])};
     background-size: 400% 400%;
-    animation: gradientBG 15s ease infinite;
+    animation: gradientBG 12s ease infinite;
     color: #ffffff;
 }}
 @keyframes gradientBG {{
     0% {{ background-position: 0% 50%; }}
     50% {{ background-position: 100% 50%; }}
     100% {{ background-position: 0% 50%; }}
+}}
+@keyframes floatCard {{
+    0%, 100% {{ transform: translateY(0px); box-shadow: 0 8px 32px rgba(0, 242, 254, 0.15); }}
+    50% {{ transform: translateY(-4px); box-shadow: 0 12px 40px rgba(255, 0, 127, 0.25); }}
+}}
+@keyframes pulseGlow {{
+    0%, 100% {{ box-shadow: 0 0 12px rgba(255, 0, 127, 0.5); }}
+    50% {{ box-shadow: 0 0 26px rgba(0, 242, 254, 0.85); }}
+}}
+@keyframes slideIn {{
+    from {{ opacity: 0; transform: translateX(-15px); }}
+    to {{ opacity: 1; transform: translateX(0); }}
 }}
 [data-testid="stHeader"] {{ background: rgba(0, 0, 0, 0); }}
 [data-testid="column"] {{
@@ -78,6 +99,7 @@ st.markdown(f"""
     border-radius: 20px;
     padding: 20px !important;
     border: 1px solid rgba(255, 255, 255, 0.16);
+    animation: floatCard 6s ease-in-out infinite;
 }}
 div.stButton > button[kind="primary"] {{
     background: linear-gradient(90deg, #ff007f 0%, #7928ca 100%);
@@ -85,6 +107,19 @@ div.stButton > button[kind="primary"] {{
     border: none;
     border-radius: 12px;
     font-weight: bold;
+    animation: pulseGlow 3s infinite;
+    transition: transform 0.2s ease;
+}}
+div.stButton > button[kind="primary"]:hover {{
+    transform: scale(1.04);
+}}
+.world-banner {{
+    background: linear-gradient(90deg, rgba(255,0,127,0.22), rgba(0,242,254,0.22));
+    border: 1px solid rgba(0, 242, 254, 0.5);
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    animation: slideIn 0.5s ease-out;
 }}
 .balance-banner {{
     background: rgba(0, 0, 0, 0.35);
@@ -100,6 +135,7 @@ div.stButton > button[kind="primary"] {{
     margin-bottom: 6px;
     display: flex;
     justify-content: space-between;
+    animation: slideIn 0.4s ease-out;
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -173,7 +209,7 @@ with side_col:
         if st.button("🪵 Wooden Chest\n(10 💎)", use_container_width=True):
             if st.session_state.gems >= 10:
                 st.session_state.gems -= 10
-                win_pts = random.choice([1500, 2500, 4000])
+                win_pts = random.choice([2500, 4000, 6500])
                 st.session_state.points += win_pts
                 if st.session_state.username:
                     shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
@@ -185,7 +221,7 @@ with side_col:
         if st.button("👑 Royal Chest\n(30 💎)", type="primary", use_container_width=True):
             if st.session_state.gems >= 30:
                 st.session_state.gems -= 30
-                win_pts = random.choice([8000, 12000, 20000])
+                win_pts = random.choice([15000, 25000, 40000])
                 st.session_state.points += win_pts
                 if st.session_state.username:
                     shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
@@ -209,22 +245,27 @@ with side_col:
 
 with game_col:
     if not st.session_state.game_active:
-        st.subheader("🌌 Select Your World & Difficulty")
-        selected_world = st.selectbox("Choose World:", list(WORLDS.keys()))
+        st.subheader("✈️ World Tour — Select Country & Mode")
+        selected_world = st.selectbox("Choose Destination:", list(WORLDS.keys()))
+        if selected_world != st.session_state.last_world:
+            st.session_state.last_world = selected_world
+            st.toast(f"✈️ Flying to {selected_world.split(' — ')[0]}!")
+
         w_info = WORLDS[selected_world]
         w_unlocked = st.session_state.points >= w_info["req"]
         mult = w_info["mult"]
         entry_fee = w_info["fee"]
+        country_name = selected_world.split(" — ")[0]
+
+        st.markdown(f'<div class="world-banner"><b>{country_name}</b> — {w_info["desc"]}<br>🎟️ Entry Cost: <b>{entry_fee:,} pts</b> &nbsp;|&nbsp; ⚡ Multiplier: <b>{mult}x Rewards & Range</b></div>', unsafe_allow_html=True)
 
         if not w_unlocked:
-            st.warning(f"🔒 Locked! Reach **{w_info['req']:,} points** to enter **{selected_world.split(' — ')[0]}**.")
-        else:
-            st.caption(f"🎟️ World Entry Fee: **{entry_fee:,} pts** | Reward & Number Range Multiplier: **{mult}x**")
+            st.warning(f"🔒 Border Locked! Reach **{w_info['req']:,} points** to unlock **{country_name}**.")
 
         mode_choice = st.radio("Select Difficulty:", [
-            f"🟢 Easy (1–{50 * mult} | 10 tries | Win +{3000 * mult:,} pts & +{5 * mult} 💎)",
-            f"🟡 Medium (1–{100 * mult} | 7 tries | Win +{6000 * mult:,} pts & +{12 * mult} 💎)",
-            f"🔴 Hard (1–{200 * mult} | 5 tries | Win +{9000 * mult:,} pts & +{25 * mult} 💎)"
+            f"🟢 Easy (1–{50 * mult:,} | 10 tries | Win +{3000 * mult:,} pts & +{5 * mult} 💎)",
+            f"🟡 Medium (1–{100 * mult:,} | 7 tries | Win +{6000 * mult:,} pts & +{12 * mult} 💎)",
+            f"🔴 Hard (1–{200 * mult:,} | 5 tries | Win +{9000 * mult:,} pts & +{25 * mult} 💎)"
         ])
         modes = {
             "Easy": (50 * mult, 10, 3000 * mult, 5 * mult),
@@ -234,18 +275,18 @@ with game_col:
         sel = "Easy" if "Easy" in mode_choice else ("Medium" if "Medium" in mode_choice else "Hard")
         max_num, tries, prize, g_prize = modes[sel]
 
-        secret_input = st.text_input(f"🤫 Player 1: Secret number (1 to {max_num})", type="password")
+        secret_input = st.text_input(f"🤫 Player 1: Secret number (1 to {max_num:,})", type="password")
         c1, c2 = st.columns(2)
         start_custom = c1.button(f"🚀 Start Game ({entry_fee:,} pts)", type="primary", use_container_width=True, disabled=not w_unlocked)
         start_random = c2.button(f"🎲 Random Number ({entry_fee:,} pts)", use_container_width=True, disabled=not w_unlocked)
 
         if start_custom or start_random:
             if st.session_state.points < entry_fee:
-                st.error(f"Need {entry_fee:,} points for this world! Open a chest or play a lower world.")
+                st.error(f"Need {entry_fee:,} points for {country_name}! Open a chest or play a lower country.")
             else:
                 num = random.randint(1, max_num) if start_random else (int(secret_input) if secret_input.isdigit() and 1 <= int(secret_input) <= max_num else None)
                 if num is None:
-                    st.error(f"Enter a whole number between 1 and {max_num}.")
+                    st.error(f"Enter a whole number between 1 and {max_num:,}.")
                 else:
                     st.session_state.points -= entry_fee
                     if st.session_state.username:
@@ -256,12 +297,12 @@ with game_col:
                     st.session_state.reward = prize
                     st.session_state.gem_reward = g_prize
                     st.session_state.mode = sel
-                    st.session_state.world = selected_world.split(" — ")[0]
+                    st.session_state.world = country_name
                     st.session_state.history = list()
                     st.session_state.game_active = True
                     st.rerun()
     else:
-        st.subheader(f"🕵️ Player 2's Turn — {st.session_state.world} | {st.session_state.mode} (1–{st.session_state.max_range})")
+        st.subheader(f"🕵️ Player 2's Turn — {st.session_state.world} | {st.session_state.mode} (1–{st.session_state.max_range:,})")
         st.metric("❤️ Tries Remaining", st.session_state.tries_left)
         guess = st.number_input("Your guess:", min_value=1, max_value=st.session_state.max_range, step=1)
         if st.button("🎯 Submit Guess", type="primary", use_container_width=True):
@@ -273,17 +314,18 @@ with game_col:
                     shared["leaderboard"][st.session_state.username] = {"pts": st.session_state.points, "gems": st.session_state.gems}
                 st.session_state.game_active = False
                 st.balloons()
-                st.success(f"🎉 CORRECT! Number was {st.session_state.secret_number}! Won +{st.session_state.reward:,} pts & +{st.session_state.gem_reward} 💎!")
+                st.snow()
+                st.success(f"🎉 CORRECT! Number was {st.session_state.secret_number:,}! Won +{st.session_state.reward:,} pts & +{st.session_state.gem_reward} 💎!")
                 if st.button("Play Again", type="primary"):
                     st.rerun()
             elif st.session_state.tries_left <= 0:
                 st.session_state.game_active = False
-                st.error(f"💀 Out of tries! The number was {st.session_state.secret_number}.")
+                st.error(f"💀 Out of tries! The number was {st.session_state.secret_number:,}.")
                 if st.button("Try Again", type="primary"):
                     st.rerun()
             else:
                 hint = "⬆️ Higher!" if guess < st.session_state.secret_number else "⬇️ Lower!"
-                st.session_state.history.append(f"Guessed {guess} → {hint}")
+                st.session_state.history.append(f"Guessed {guess:,} → {hint}")
                 st.rerun()
 
         for item in reversed(st.session_state.history):
