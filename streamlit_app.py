@@ -239,10 +239,10 @@ with game_col:
                 st.session_state.game_active = False
                 st.error(f"💀 Out of tries! The number was {st.session_state.secret_number}.")
     if st.button("Try Again", type="primary"):
-st.rerun()
-else:
-hint = "⬆️ Higher!" if guess < st.session_state.secret_number else "⬇️ Lower!"
-st.session_state.history.append(f"Guessed {guess} → {hint}")
-st.rerun()
+      st.rerun()
+    else: 
+        hint = "⬆️ Higher!" if guess < st.session_state.secret_number else "⬇️ Lower!"
+        st.session_state.history.append(f"Guessed {guess} → {hint}")
+        st.rerun()
 for item in reversed(st.session_state.history):
 st.write(item)
