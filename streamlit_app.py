@@ -3,7 +3,7 @@ import random
 import time
 import uuid
 
-st.set_page_config(page_title="2-Player Number Guess", page_icon="🎯", layout="wide")
+st.set_page_config(page_title="2-Player Number Guess", page_icon="🔢", layout="wide")
 
 @st.cache_resource
 def get_shared():
