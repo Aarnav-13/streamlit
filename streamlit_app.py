@@ -52,7 +52,7 @@ WORLDS = {
     "🇪🇬 Egypt (18x) — 250k pts": {"req": 250000, "mult": 18, "fee": 60000, "desc": "Great Pyramids Vault", "bg": "linear-gradient(-45deg, #451a03, #78350f, #b45309, #292524)"},
     "🇯🇵 Japan (25x) — 400k pts": {"req": 400000, "mult": 25, "fee": 100000, "desc": "Tokyo Cyber Skyline", "bg": "linear-gradient(-45deg, #4c0519, #881337, #701a75, #1e1b4b)"},
     "🇨🇭 Switzerland (40x) — 700k pts": {"req": 700000, "mult": 40, "fee": 180000, "desc": "Alpine Diamond Summit", "bg": "linear-gradient(-45deg, #7f1d1d, #991b1b, #1e293b, #0f172a)"},
-    "🇮🇳 India (65x) — 1.2M pts": {"req": 1200000, "mult": 65, "fee": 300000, "desc": "Taj Mahal Royal Palace", "bg": "linear-gradient(-45deg, #9a3412, #c2410c, #1e3a8a, #065f46)"},
+    "🇮🇳 India (65x) — 1.2M pts": {"req": 1200000, "mult": 65, "fee": 300000, "desc": "Taj Mahal Palace", "bg": "linear-gradient(-45deg, #9a3412, #c2410c, #1e3a8a, #065f46)"},
 }
 
 def get_rank(pts):
